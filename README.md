@@ -40,7 +40,7 @@ pnpm web                                    # http://localhost:4701/app.html
 
 ## Protocol in one paragraph
 
-`Order { seller, sellToken, buyToken, sellAmount, minBuyAmount, receiver, deadline, exclusiveSolver, exclusiveUntil, appData }`. The seller signs a Permit2 `PermitWitnessTransferFrom` with `spender = QuiverSettlement` and `witness = hashOrder(order)`. A solver calls `settle(order, permitNonce, permitDeadline, signature, interactions)`. The contract checks the deadline and exclusivity, pulls `sellAmount` through Permit2, executes the interactions from its own address (Permit2 is never a valid target), requires the buy-token balance delta to be at least `minBuyAmount`, pays the receiver (minus `feeBps`, 0 at launch, capped at 30), and returns any unspent sell tokens to the seller. Cancelling is `Permit2.invalidateUnorderedNonces` from the seller's wallet. Full text in [docs/protocol.md](docs/protocol.md).
+`Order { seller, sellToken, buyToken, sellAmount, minBuyAmount, receiver, deadline, exclusiveSolver, exclusiveUntil, appData }`. The seller signs a Permit2 `PermitWitnessTransferFrom` with `spender = QuiverSettlement` and `witness = hashOrder(order)`. A solver calls `settle(order, permitNonce, permitDeadline, signature, interactions)`. The contract checks the deadline and exclusivity, pulls `sellAmount` through Permit2, executes the interactions from its own address (Permit2 is never a valid target), takes `feeBps` (0 at launch, capped at 30) from the buy-token balance delta, requires the receiver's net amount to be at least `minBuyAmount`, pays the receiver, and returns any unspent sell tokens to the seller. Cancelling is `Permit2.invalidateUnorderedNonces` from the seller's wallet. Full text in [docs/protocol.md](docs/protocol.md).
 
 ## Addresses (Robinhood Chain mainnet, verified on-chain)
 
@@ -66,7 +66,7 @@ Robinhood Chain mainnet (`eip155:4663`), routing across Uniswap v2 pairs, v3 fee
 
 ### How is the seller's minimum enforced?
 
-`QuiverSettlement.settle` runs the solver's interactions from its own address, then requires the buy-token balance delta to be at least `minBuyAmount` (after the optional protocol fee) or the whole transaction reverts. Unspent sell tokens are returned to the seller.
+`QuiverSettlement.settle` runs the solver's interactions from its own address, then requires the receiver's net payout (the buy-token balance delta minus the optional protocol fee) to be at least `minBuyAmount` or the whole transaction reverts. Unspent sell tokens are returned to the seller.
 
 ### Does the contract have an admin or fees?
 

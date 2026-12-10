@@ -185,6 +185,18 @@ contract QuiverSettlementTest is Test {
         assertEq(weth.balanceOf(seller), 10 ether);
     }
 
+    function test_netPayoutExactlyAtFloorSettles() public {
+        // Boundary: the receiver nets exactly minBuyAmount after the 10 bps fee, so the fill is accepted.
+        QuiverSettlement.Order memory o = _order(2_497_500_000_000_000, address(0), 0);
+        bytes memory sig = _sign(feeSettlement, o, 13, block.timestamp + 1 hours);
+        uint256 receiverBefore = usdg.balanceOf(o.receiver);
+        vm.prank(solver);
+        uint256 got = feeSettlement.settle(o, 13, block.timestamp + 1 hours, sig, _swapVia(feeSettlement, 1 ether, 25));
+        assertEq(got, o.minBuyAmount);
+        assertEq(usdg.balanceOf(o.receiver) - receiverBefore, o.minBuyAmount);
+        assertEq(usdg.balanceOf(feeRecipient), 2_500_000_000_000);
+    }
+
     function testFuzz_solverCannotKeepBuyTokensFromThisOrder(uint256 rateBps) public {
         rateBps = bound(rateBps, 1, 100);
         uint256 expected = (1 ether * rateBps) / 10_000;

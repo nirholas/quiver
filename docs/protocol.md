@@ -14,7 +14,7 @@ Order {
   address sellToken;       // ERC-20 on 4663 (WETH for native ETH; the app wraps)
   address buyToken;
   uint256 sellAmount;      // exact; unspent input is refunded
-  uint256 minBuyAmount;    // the floor the contract enforces on the buy-token delta
+  uint256 minBuyAmount;    // the floor on what the receiver nets, after any protocol fee
   address receiver;        // where buy tokens go
   uint256 deadline;        // unix seconds; settle() reverts after
   address exclusiveSolver; // 0x0 = anyone may fill
@@ -41,8 +41,8 @@ The seller signs Permit2's `PermitWitnessTransferFrom`:
 2. Snapshot the contract's sell- and buy-token balances.
 3. `Permit2.permitWitnessTransferFrom(...)` pulls `sellAmount` to the contract. A bad signature, a used nonce or a tampered order field reverts here.
 4. Execute `interactions` in order from the contract. Any target except Permit2. Any revert bubbles with its index.
-5. `received = buyBalance - buyBefore`; revert `LimitNotMet` if `received < minBuyAmount`.
-6. Transfer `received * feeBps / 10000` to `feeRecipient` (0 at launch), the rest to `receiver`.
+5. `received = buyBalance - buyBefore`; `fee = received * feeBps / 10000` (0 at launch); `buyAmount = received - fee`. Revert `LimitNotMet(buyAmount, minBuyAmount)` if `buyAmount < minBuyAmount`, so the floor applies to what the receiver nets, not to the gross delta.
+6. Transfer `fee` to `feeRecipient` and `buyAmount` to `receiver`.
 7. Return `sellBalance - sellBefore` (unspent input) to the seller.
 8. Emit `Settled(orderHash, seller, solver, sellToken, buyToken, sellSpent, buyAmount, fee)` and, when `appData != 0`, `OrderTagged(orderHash, appData)`.
 
