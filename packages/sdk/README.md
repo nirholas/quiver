@@ -5,7 +5,7 @@ Sign and submit Quiver orders.
 ```ts
 import { signOrder, QuiverApi, ZERO_ADDRESS, ZERO_BYTES32 } from "@quiverdex/sdk";
 
-const api = new QuiverApi("https://api.quiver.dev");
+const api = new QuiverApi("http://localhost:4700")  // the API from `pnpm api`;
 const rfq = await api.rfq(WETH, USDG, sellAmount, wallet.account.address);          // 1.5 s solver auction
 const minBuy = BigInt(rfq.best!.amountOut) * 997n / 1000n;
 const signed = await signOrder(

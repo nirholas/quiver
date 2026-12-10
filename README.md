@@ -1,13 +1,9 @@
-# Quiver 
-
-<!-- three.ws:badges -->
-[![GitHub stars](https://img.shields.io/github/stars/nirholas/quiver?style=flat&logo=github)](https://github.com/nirholas/quiver/stargazers) [![Last commit](https://img.shields.io/github/last-commit/nirholas/quiver?style=flat)](https://github.com/nirholas/quiver/commits) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat)](https://github.com/nirholas/quiver/pulls) [![AI agent friendly](https://img.shields.io/badge/AI%20agents-AGENTS.md%20%2B%20llms.txt-6d5dfc?style=flat)](https://github.com/nirholas/quiver/blob/HEAD/AGENTS.md)
-<!-- /three.ws:badges -->
+# Quiver: intent-based swap aggregator for Robinhood Chain
 
 
-**Intent-based swap aggregation for Robinhood Chain (`eip155:4663`).** Users sign what they want, solvers compete on how, and `QuiverSettlement` enforces the seller's minimum on-chain. Routes span Uniswap v2, v3 and v4 (the three venues with real liquidity on the chain), and a swap is one signature: a Permit2 witness transfer whose witness is the order.
+Quiver is an intent-based swap aggregator for Robinhood Chain (`eip155:4663`): a Solidity settlement contract, a TypeScript router, SDK, API and reference solver. Users sign what they want, solvers compete on how, and `QuiverSettlement` enforces the seller's minimum on-chain. Routes span Uniswap v2, v3 and v4, and a swap is one signature: a Permit2 witness transfer whose witness is the order.
 
-There was no aggregator on Robinhood Chain before this. Every bot and vault hardcoded a single Uniswap pool. Quiver is the routing layer the rest of the register (vaults, keepers, index rebalancers) can build on.
+Quiver is a routing layer that bots, vaults and keepers can build on instead of hardcoding a single Uniswap pool.
 
 ## What is in the box
 
@@ -24,10 +20,10 @@ There was no aggregator on Robinhood Chain before this. Every bot and vault hard
 ## Quickstart
 
 ```bash
-git clone https://github.com/nirholas/quiver && cd quiver
+git clone --recurse-submodules https://github.com/nirholas/quiver && cd quiver   # the contracts need their submodules
 pnpm install && pnpm -r build
-pnpm test                                   # router, sdk, api, solver unit tests
-pnpm contracts:test                         # forge: 11 unit tests + fuzz
+pnpm test                                   # router, sdk, api, solver unit tests (needs Node 22.20+ or 24.5+)
+pnpm contracts:test                         # needs Foundry; 11 unit tests + fuzz
 RHC_MAINNET_RPC_URL=https://rpc.mainnet.chain.robinhood.com pnpm --filter @quiverdex/router test -- test/router.fork.test.ts   # live quoting
 pnpm --filter @quiverdex/api e2e            # anvil fork: deploy, quote, auction, sign, submit, solver fill
 ```
@@ -57,6 +53,44 @@ pnpm web                                    # http://localhost:4701/app.html
 | UniversalRouter | `0x8876789976DEcbFCBbbE364623c63652DB8C0904` |
 | Uniswap v4 PoolManager / V4Quoter / StateView | `0x8366A39cC670b4001a1121b8F6A443A643E40951` / `0x8dC178Efb8111Bb0973dD9d722EbEff267c98F94` / `0xf3334192d15450cDD385C8b70e03f9a6Bd9E673b` |
 | WETH / USDG | `0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73` / `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` |
+
+## FAQ
+
+### What is an intent-based swap?
+
+Instead of sending a transaction that names a route, the user signs an order that names what they want: sell amount, minimum buy amount, receiver and deadline. Solvers compete to fill it, and the contract only settles if the seller's minimum is met. In Quiver the signature is a single Permit2 `PermitWitnessTransferFrom` with the order as the witness.
+
+### Which chain and which venues does Quiver support?
+
+Robinhood Chain mainnet (`eip155:4663`), routing across Uniswap v2 pairs, v3 fee tiers and v4 pools, plus two-hop routes through WETH and USDG and split routes. The verified address book is in [Addresses](#addresses-robinhood-chain-mainnet-verified-on-chain).
+
+### How is the seller's minimum enforced?
+
+`QuiverSettlement.settle` runs the solver's interactions from its own address, then requires the buy-token balance delta to be at least `minBuyAmount` (after the optional protocol fee) or the whole transaction reverts. Unspent sell tokens are returned to the seller.
+
+### Does the contract have an admin or fees?
+
+No owner, no upgrade path and no allowlist; the only trust assumption is Permit2. The protocol fee `feeBps` is fixed at deploy time, is 0 at launch, and is capped at 30 basis points.
+
+### How do I cancel an order?
+
+Call `Permit2.invalidateUnorderedNonces` from the seller's wallet. See [docs/protocol.md](docs/protocol.md).
+
+### Can I run my own solver?
+
+Yes. Solvers are permissionless: bids are signed with `personal_sign`, with no stake. The reference solver in [`apps/solver`](apps/solver) bids the on-chain quote minus a margin and is beatable by design. Run it with `pnpm solver`; see [docs/solver.md](docs/solver.md).
+
+### Is the code audited?
+
+This repository contains no audit report. The contract has Foundry unit and fuzz tests against the real Permit2 bytecode and a fork test, but treat it as unaudited. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+
+### Are the packages on npm?
+
+No. `@quiverdex/router` and `@quiverdex/sdk` are pnpm workspace packages in this repository, not published to the npm registry. Clone the repository and build with `pnpm install && pnpm -r build`.
+
+### Is Quiver affiliated with Robinhood or Uniswap?
+
+No. See [License](#license): Apache-2.0, not affiliated with Robinhood Markets or Uniswap Labs.
 
 ## Thanks
 

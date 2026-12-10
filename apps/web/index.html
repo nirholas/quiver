@@ -58,7 +58,7 @@ footer{padding:28px 0 48px;color:var(--dim);font-family:var(--mono);font-size:12
 <h2>Solvers</h2>
 <p class="lede">Permissionless. The reference solver ships in the repo and is deliberately beatable.</p>
 <pre><code>git clone https://github.com/nirholas/quiver && cd quiver && pnpm install && pnpm -r build
-SOLVER_PRIVATE_KEY=0x... QUIVER_API_URL=https://api.quiver.dev pnpm solver
+SOLVER_PRIVATE_KEY=0x... QUIVER_API_URL=http://localhost:4700 pnpm solver
 # subscribes to /solvers/stream, bids on RFQs from the on-chain quote minus SOLVER_MARGIN_BPS,
 # simulates settle() and fills orders it won (or any unrestricted order)</code></pre>
 <div class="grid" style="margin-top:18px">

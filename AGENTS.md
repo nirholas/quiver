@@ -11,12 +11,16 @@ Intent-based swap aggregation for Robinhood Chain: one-signature Permit2 orders,
 
 ## Repository layout
 
-- `apps/`
-- `contracts/`
-- `docs/`
-- `packages/`
-- `README.md`
-- `package.json`
+- `contracts/`: `QuiverSettlement.sol`, the deterministic deploy script and Foundry tests. Its dependencies are git submodules (`forge-std`, `openzeppelin-contracts`, `permit2`); run `git submodule update --init --recursive` after a plain clone.
+- `packages/router` (`@quiverdex/router`): address book, on-chain quoting, route compilation to UniversalRouter calls.
+- `packages/sdk` (`@quiverdex/sdk`): order typed data, signing, hashing (must stay byte-identical to the contract) and the API client.
+- `apps/api`: quotes, RFQ auctions, order intake, SSE stream, `Settled` log watcher, SQLite.
+- `apps/solver`: the reference solver.
+- `apps/web`: static landing page and swap app.
+- `docs/`: protocol, API, solver and contract documentation.
+- `plugins/quiver-swap/` and `.claude-plugin/`: a Claude Code plugin with a skill for quoting and signing orders.
+
+This is a pnpm workspace (`pnpm-workspace.yaml`), Node 22.20+ or 24.5+. Never sign an order or send a transaction for a user without showing seller, tokens, amounts, minimum buy, receiver and deadline first.
 
 ## Setup
 
@@ -31,8 +35,9 @@ pnpm install
 | build | `pnpm run build` |
 | test | `pnpm test` |
 | typecheck | `pnpm run typecheck` |
+| contract tests (needs Foundry) | `pnpm contracts:test` |
 
-Run the test and lint commands above before you consider a change finished. If a command fails on code you did not touch, say so in your report instead of silently skipping it.
+Run the build, test and typecheck commands above before you consider a change finished. If a command fails on code you did not touch, say so in your report instead of silently skipping it.
 
 ## Conventions
 
