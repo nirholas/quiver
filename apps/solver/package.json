@@ -16,7 +16,7 @@
     "@quiverdex/router": "workspace:*",
     "@quiverdex/sdk": "workspace:*",
     "better-sqlite3": "^13.2.0",
-    "dotenv": "^16.4.5",
+    "dotenv": "^18.0.10",
     "hono": "^5.0.1",
     "viem": "^2.58.10",
     "zod": "^4.6.7"
