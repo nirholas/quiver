@@ -34,8 +34,8 @@ importers:
         specifier: ^13.2.0
         version: 13.2.0
       dotenv:
-        specifier: ^16.4.5
-        version: 16.6.1
+        specifier: ^18.0.10
+        version: 18.0.10
       hono:
         specifier: ^5.0.1
         version: 5.0.1
@@ -77,8 +77,8 @@ importers:
         specifier: ^13.2.0
         version: 13.2.0
       dotenv:
-        specifier: ^16.4.5
-        version: 16.6.1
+        specifier: ^18.0.10
+        version: 18.0.10
       hono:
         specifier: ^5.0.1
         version: 5.0.1
@@ -648,9 +648,10 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
-  dotenv@16.6.1:
-    resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
+  dotenv@18.0.10:
+    resolution: {integrity: sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A==}
     engines: {node: '>=12'}
+    hasBin: true
 
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
@@ -1172,7 +1173,7 @@ snapshots:
 
   chai@6.3.0: {}
 
-  dotenv@16.6.1: {}
+  dotenv@18.0.10: {}
 
   es-module-lexer@2.3.2: {}
 
