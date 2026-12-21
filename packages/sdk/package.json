@@ -30,6 +30,6 @@
   "devDependencies": {
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
-    "viem": "^2.58.10"
+    "viem": "^2.58.13"
   }
 }
